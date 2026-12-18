@@ -241,8 +241,8 @@ docker run --rm --env-file .env mockop-nodejs-typescript
 
 La plantilla incluye pipelines listos para usar en ambos proveedores:
 
-- **GitHub Actions** (`.github/workflows/ci.yml`): se ejecuta en `push` (`main`, `develop`), `pull_request` y de forma manual (`workflow_dispatch`). Corre en paralelo `quality` (`typecheck`, `lint`, `format:check`) y `test` (`test:coverage` con artefacto `coverage/`), seguido de `build` (`yarn build` + smoke test `yarn start` + artefacto `dist/`) y validación de imagen en `docker` (`docker build`).
-- **GitLab CI/CD** (`.gitlab-ci.yml`): define las etapas `validate` (`typecheck`, `lint`, `format:check`), `test` (`test:coverage` con extracción automática de porcentaje de cobertura y artefacto `coverage/`) y `build` (`yarn build` + `yarn start` + artefacto `dist/`, más un job manual `docker:build` con Docker-in-Docker).
+- **GitHub Actions** (`.github/workflows/ci.yml`): se ejecuta automáticamente en `push` sobre cualquier rama (`'**'`) y de forma manual (`workflow_dispatch`). Corre en paralelo `quality` (`typecheck`, `lint`, `format:check`) y `test` (`test:coverage` con artefacto `coverage/`), seguido de `build` (`yarn build` + smoke test `yarn start` + artefacto `dist/`) y validación de imagen en `docker` (`docker build`).
+- **GitLab CI/CD** (`.gitlab-ci.yml`): se ejecuta en cualquier rama (`$CI_COMMIT_BRANCH`), tags, Merge Requests (evitando pipelines duplicados) y ejecución manual (`web`). Define las etapas `validate` (`typecheck`, `lint`, `format:check`), `test` (`test:coverage` con extracción automática de porcentaje de cobertura y artefacto `coverage/`) y `build` (`yarn build` + `yarn start` + artefacto `dist/`, más un job manual `docker:build` con Docker-in-Docker).
 
 ---
 
