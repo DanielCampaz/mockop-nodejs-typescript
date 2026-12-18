@@ -124,6 +124,9 @@ docker run --rm --env-file .env mockop-nodejs-typescript
 
 ```text
 .
+├── .github/
+│   └── workflows/
+│       └── ci.yml           # Pipeline de CI en GitHub Actions
 ├── .husky/
 │   └── pre-commit           # Hook pre-commit que ejecuta lint-staged
 ├── .vscode/
@@ -148,6 +151,7 @@ docker run --rm --env-file .env mockop-nodejs-typescript
 ├── .dockerignore            # Exclusiones del contexto de build Docker
 ├── .env.example             # Plantilla de variables de entorno
 ├── .gitignore               # Archivos ignorados por Git
+├── .gitlab-ci.yml           # Pipeline de CI/CD en GitLab CI
 ├── .nvmrc                   # Versión recomendada de Node.js (26)
 ├── .prettierignore          # Rutas ignoradas por Prettier
 ├── .prettierrc              # Reglas de formato de Prettier
@@ -230,6 +234,15 @@ docker run --rm --env-file .env mockop-nodejs-typescript
 | `yarn build:obfuscate` | `javascript-obfuscator dist --output dist --config obfuscator.json`    | Aplica la ofuscación sobre `dist/`                                |
 | `yarn start`           | `node dist/root.js`                                                    | Ejecuta el bundle compilado de producción                         |
 | `yarn execute`         | `yarn typecheck && yarn lint && yarn test && yarn build && yarn start` | Pipeline completo de validación, compilación y arranque           |
+
+---
+
+## CI/CD (GitHub Actions y GitLab CI)
+
+La plantilla incluye pipelines listos para usar en ambos proveedores:
+
+- **GitHub Actions** (`.github/workflows/ci.yml`): se ejecuta en `push` (`main`, `develop`), `pull_request` y de forma manual (`workflow_dispatch`). Corre en paralelo `quality` (`typecheck`, `lint`, `format:check`) y `test` (`test:coverage` con artefacto `coverage/`), seguido de `build` (`yarn build` + smoke test `yarn start` + artefacto `dist/`) y validación de imagen en `docker` (`docker build`).
+- **GitLab CI/CD** (`.gitlab-ci.yml`): define las etapas `validate` (`typecheck`, `lint`, `format:check`), `test` (`test:coverage` con extracción automática de porcentaje de cobertura y artefacto `coverage/`) y `build` (`yarn build` + `yarn start` + artefacto `dist/`, más un job manual `docker:build` con Docker-in-Docker).
 
 ---
 

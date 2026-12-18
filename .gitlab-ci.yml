@@ -1,0 +1,83 @@
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_COMMIT_BRANCH == "develop"'
+    - if: '$CI_COMMIT_TAG'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+
+stages:
+  - validate
+  - test
+  - build
+
+default:
+  image: node:26-alpine
+  interruptible: true
+  cache:
+    key:
+      files:
+        - yarn.lock
+    paths:
+      - .yarn-cache/
+      - node_modules/
+    policy: pull-push
+  before_script:
+    - yarn install --frozen-lockfile --cache-folder .yarn-cache
+
+typecheck:
+  stage: validate
+  script:
+    - yarn typecheck
+
+lint:
+  stage: validate
+  script:
+    - yarn lint
+
+format:check:
+  stage: validate
+  script:
+    - yarn format:check
+
+test:coverage:
+  stage: test
+  script:
+    - yarn test:coverage
+  coverage: '/All files\s*\|\s*([\d.]+)/'
+  artifacts:
+    when: always
+    expire_in: 7 days
+    paths:
+      - coverage/
+
+build:
+  stage: build
+  needs:
+    - typecheck
+    - lint
+    - format:check
+    - test:coverage
+  script:
+    - yarn build
+    - yarn start
+  artifacts:
+    expire_in: 7 days
+    paths:
+      - dist/
+
+docker:build:
+  stage: build
+  image: docker:27-cli
+  services:
+    - docker:27-dind
+  variables:
+    DOCKER_TLS_CERTDIR: '/certs'
+  needs:
+    - build
+  cache: []
+  before_script: []
+  script:
+    - docker build --tag "$CI_PROJECT_NAME:ci" .
+  when: manual
+  allow_failure: true
