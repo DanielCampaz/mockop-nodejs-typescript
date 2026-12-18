@@ -1,16 +1,19 @@
-// vitest.config.ts
 import { defineConfig } from 'vitest/config';
-import tsconfigPaths from 'vite-tsconfig-paths';
 
 export default defineConfig({
-  plugins: [tsconfigPaths()],
+  resolve: {
+    tsconfigPaths: true,
+  },
   test: {
-    globals: true,          // permite usar describe/it/expect sin importar
-    environment: 'node',    // o 'jsdom' para proyectos con DOM
-    include: ['**/*.{test,spec}.{ts,js}'],
+    globals: true,
+    environment: 'node',
+    include: ['tests/**/*.{test,spec}.ts', 'src/**/*.{test,spec}.ts'],
+    exclude: ['node_modules', 'dist', 'coverage'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'lcov'],
+      include: ['src/**/*.ts'],
+      exclude: ['src/**/types.ts', 'src/root.ts'],
     },
   },
 });

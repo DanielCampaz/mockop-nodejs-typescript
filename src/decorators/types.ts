@@ -1,108 +1,98 @@
 /**
- * decorator.types.ts
- * Tipado de decoradores TC39 Stage 3 (estándar nativo, no experimentalDecorators).
- * Referencia: https://github.com/tc39/proposal-decorators
+ * src/decorators/types.ts
+ * Typing helpers for native TC39 Stage 3 decorators (without experimentalDecorators).
+ * Reference: https://github.com/tc39/proposal-decorators
  */
 
 /* ============================================================
  * 1. CLASS DECORATOR
- * Firma: (target: Class, context: ClassDecoratorContext) => Class | void
+ * Signature: (target: Class, context: ClassDecoratorContext) => Class | void
  * ============================================================ */
 
 export type ClassDecoratorFn<This = unknown, Args extends unknown[] = unknown[]> = (
-    target: new (...args: Args) => This,
-    context: ClassDecoratorContext<new (...args: Args) => This>
+  target: new (...args: Args) => This,
+  context: ClassDecoratorContext<new (...args: Args) => This>,
 ) => (new (...args: Args) => This) | void;
 
 /* ============================================================
  * 2. METHOD DECORATOR
- * Firma: (target: Function, context: ClassMethodDecoratorContext) => Function | void
+ * Signature: (target: Function, context: ClassMethodDecoratorContext) => Function | void
  * ============================================================ */
 
 export type MethodDecoratorFn<
-    This = unknown,
-    Args extends unknown[] = unknown[],
-    Return = unknown
+  This = unknown,
+  Args extends unknown[] = unknown[],
+  Return = unknown,
 > = (
-    target: (this: This, ...args: Args) => Return,
-    context: ClassMethodDecoratorContext<This, (this: This, ...args: Args) => Return>
+  target: (this: This, ...args: Args) => Return,
+  context: ClassMethodDecoratorContext<This, (this: This, ...args: Args) => Return>,
 ) => ((this: This, ...args: Args) => Return) | void;
 
 /* ============================================================
- * 3. PROPERTY / FIELD DECORATOR
- * Firma: (target: undefined, context: ClassFieldDecoratorContext) => (initialValue) => value | void
- * Los field decorators reciben el valor inicial y pueden transformarlo.
+ * 3. FIELD DECORATOR
+ * Signature: (target: undefined, context: ClassFieldDecoratorContext) => (initialValue) => value | void
  * ============================================================ */
 
 export type FieldDecoratorFn<This = unknown, Value = unknown> = (
-    target: undefined,
-    context: ClassFieldDecoratorContext<This, Value>
+  target: undefined,
+  context: ClassFieldDecoratorContext<This, Value>,
 ) => ((initialValue: Value) => Value) | void;
 
 /* ============================================================
- * 4. GETTER / SETTER DECORATOR
+ * 4. GETTER / SETTER DECORATORS
  * ============================================================ */
 
 export type GetterDecoratorFn<This = unknown, Return = unknown> = (
-    target: (this: This) => Return,
-    context: ClassGetterDecoratorContext<This, Return>
+  target: (this: This) => Return,
+  context: ClassGetterDecoratorContext<This, Return>,
 ) => ((this: This) => Return) | void;
 
 export type SetterDecoratorFn<This = unknown, Value = unknown> = (
-    target: (this: This, value: Value) => void,
-    context: ClassSetterDecoratorContext<This, Value>
+  target: (this: This, value: Value) => void,
+  context: ClassSetterDecoratorContext<This, Value>,
 ) => ((this: This, value: Value) => void) | void;
 
 /* ============================================================
- * 5. ACCESSOR DECORATOR (propiedades declaradas con `accessor`)
- * Firma: (target: ClassAccessorDecoratorTarget, context) => ClassAccessorDecoratorResult | void
+ * 5. ACCESSOR DECORATOR (auto-accessor `accessor` fields)
+ * Signature: (target: ClassAccessorDecoratorTarget, context) => ClassAccessorDecoratorResult | void
  * ============================================================ */
 
 export type AccessorDecoratorFn<This = unknown, Value = unknown> = (
-    target: ClassAccessorDecoratorTarget<This, Value>,
-    context: ClassAccessorDecoratorContext<This, Value>
+  target: ClassAccessorDecoratorTarget<This, Value>,
+  context: ClassAccessorDecoratorContext<This, Value>,
 ) => ClassAccessorDecoratorResult<This, Value> | void;
 
 /* ============================================================
- * 6. DECORATOR FACTORY genérico
- * Para decoradores que reciben argumentos: @Roles('admin', 'editor')
+ * 6. GENERIC DECORATOR FACTORY
+ * For decorators accepting arguments, e.g. @Tag('internal')
  * ============================================================ */
 
 export type DecoratorFactory<
-    DecoratorArgs extends unknown[],
-    Decorator extends (...args: any[]) => any
+  DecoratorArgs extends unknown[],
+  Decorator extends (...args: never[]) => unknown,
 > = (...args: DecoratorArgs) => Decorator;
 
-// Ejemplo de uso concreto para tu caso RBAC/PBAC:
-export type RolesDecoratorFactory = DecoratorFactory<
-    [...roles: string[]],
-    MethodDecoratorFn
->;
-
 /* ============================================================
- * 7. METADATA HELPER (para usar junto a context.metadata)
- * En TC39 decorators, el objeto metadata se comparte entre
- * todos los decoradores de una misma clase vía Symbol.metadata.
+ * 7. METADATA HELPER (for use with context.metadata)
+ * Shared metadata object across decorators on the same class via Symbol.metadata.
  * ============================================================ */
 
-export type DecoratorMetadata = Record<PropertyKey, unknown>;
+export type DecoratorMetadataRecord = Record<PropertyKey, unknown>;
 
 declare global {
-    interface SymbolConstructor {
-        readonly metadata: unique symbol;
-    }
+  interface SymbolConstructor {
+    readonly metadata: unique symbol;
+  }
 }
 
 /* ============================================================
- * 8. Tipos de contexto reexportados por conveniencia
- * (ya vienen en lib.decorators.d.ts, pero se agrupan aquí
- * para no andar importando de todos lados)
+ * 8. CONVENIENCE UNION OF CONTEXT TYPES
  * ============================================================ */
 
 export type AnyDecoratorContext =
-    | ClassDecoratorContext
-    | ClassMethodDecoratorContext
-    | ClassFieldDecoratorContext
-    | ClassGetterDecoratorContext
-    | ClassSetterDecoratorContext
-    | ClassAccessorDecoratorContext;
+  | ClassDecoratorContext
+  | ClassMethodDecoratorContext
+  | ClassFieldDecoratorContext
+  | ClassGetterDecoratorContext
+  | ClassSetterDecoratorContext
+  | ClassAccessorDecoratorContext;
