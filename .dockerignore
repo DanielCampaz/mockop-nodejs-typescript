@@ -1,0 +1,14 @@
+node_modules
+dist
+coverage
+.git
+.github
+.husky
+.vscode
+.env
+.env.*
+!.env.example
+*.log
+README.md
+AGENTS.md
+tests

@@ -1,17 +1,24 @@
-import main from "./main.ts";
+import 'dotenv/config';
+import { registerBigIntJson } from '@core/bigint-json.ts';
+import main from './main.ts';
 
-async function root() {
-    (BigInt.prototype as unknown as { toJSON: () => string }).toJSON = function () {
-        return this.toString();
-    };
-    await main();
+function registerShutdownHandlers(): void {
+  const shutdown = (signal: NodeJS.Signals) => {
+    console.log(`Received ${signal}. Shutting down gracefully...`);
+    process.exit(0);
+  };
+
+  process.once('SIGINT', shutdown);
+  process.once('SIGTERM', shutdown);
 }
 
-root()
-    .then(() => {
-        console.log("Application started successfully.");
-    })
-    .catch((error) => {
-        console.error("Error starting application:", error);
-        process.exit(1);
-    });
+async function bootstrap(): Promise<void> {
+  registerBigIntJson();
+  registerShutdownHandlers();
+  await main();
+}
+
+bootstrap().catch((error: unknown) => {
+  console.error('Fatal error during application startup:', error);
+  process.exit(1);
+});

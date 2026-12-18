@@ -1,71 +1,43 @@
 {
   "compilerOptions": {
-    // — Módulos
-    "target": "ES2022",
+    // — Modules & Runtime
+    "target": "ES2024",
+    "lib": ["ES2024"],
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "lib": [
-      "ES2022"
-    ],
-    "types": [
-      "node",
-      "vitest/globals"
-    ],
-    // — Decoradores
-    "experimentalDecorators": true,
-    "emitDecoratorMetadata": true,
-    // — Strict
+    "types": ["node", "vitest/globals"],
+    "moduleDetection": "force",
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "allowImportingTsExtensions": true,
+    "noUncheckedSideEffectImports": true,
+
+    // — Strict Type-Checking
     "strict": true,
-    "noImplicitAny": true,
     "noImplicitOverride": true,
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
-    "verbatimModuleSyntax": true,
-    "isolatedModules": true,
-    "noUncheckedSideEffectImports": true,
-    "moduleDetection": "force",
-    "strictPropertyInitialization": true,
-    "useDefineForClassFields": true,
-    "allowImportingTsExtensions": true,
-    "emitDeclarationOnly": true,
-    // — Output
-    "outDir": "./dist",
+
+    // — Emit (tsup handles bundling; tsc is used strictly for type-checking)
+    "noEmit": true,
     "rootDir": ".",
-    "sourceMap": true,
-    "declaration": true,
-    "declarationMap": true,
+
     // — Interop
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true,
-    // — Paths
-    "baseUrl": ".",
+
+    // — Path Aliases
     "paths": {
-      "@config/*": [
-        "./src/config/*"
-      ],
-      "@core/*": [
-        "./src/core/*"
-      ],
-      "@modules/*": [
-        "./src/modules/*"
-      ],
-      "@shared/*": [
-        "./src/shared/*"
-      ]
-    },
-    "ignoreDeprecations": "6.0"
+      "@config/*": ["./src/config/*"],
+      "@core/*": ["./src/core/*"],
+      "@decorators/*": ["./src/decorators/*"],
+      "@modules/*": ["./src/modules/*"],
+      "@shared/*": ["./src/shared/*"]
+    }
   },
-  "include": [
-    "src/**/*",
-    "tests/**/*",
-    "vitest.config.ts",
-    "tsup.config.ts"
-  ],
-  "exclude": [
-    "node_modules",
-    "dist"
-  ]
+  "include": ["src/**/*", "tests/**/*", "vitest.config.ts", "tsup.config.ts"],
+  "exclude": ["node_modules", "dist", "coverage"]
 }

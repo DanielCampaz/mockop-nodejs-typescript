@@ -1,24 +1,7 @@
-import "dotenv/config";
-import { z } from "zod";
+import { parseEnv } from '@config/env.ts';
 
-const UserZchema = z.object({
-    name: z.string(),
-    email: z.email(),
-    age: z.number().gt(0).optional()
-})
+export default async function main(): Promise<void> {
+  const env = parseEnv();
 
-// type User = z.infer<typeof UserZchema>
-
-export default async function main() {
-    const user = {
-        name: "Daniel Campaz",
-        email: "email@email.com"
-    }
-
-    const userPasrse = UserZchema.safeParse(user)
-    if (userPasrse.success) {
-        console.log(userPasrse.data)
-    } else {
-        console.log(userPasrse.error)
-    }
+  console.log(`[${env.APP_NAME}] Started in "${env.NODE_ENV}" mode (log level: ${env.LOG_LEVEL}).`);
 }

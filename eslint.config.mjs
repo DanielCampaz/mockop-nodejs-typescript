@@ -1,36 +1,39 @@
 import js from '@eslint/js';
-import tseslint from 'typescript-eslint';
+import { defineConfig, globalIgnores } from 'eslint/config';
 import prettier from 'eslint-config-prettier';
+import tseslint from 'typescript-eslint';
 
-export default tseslint.config(
-    js.configs.recommended,
-    ...tseslint.configs.recommended,
-    prettier,
-    {
-        files: ['**/*.ts'],
-        languageOptions: {
-            parserOptions: {
-                project: './tsconfig.json',
-            },
+export default defineConfig(
+  globalIgnores(['node_modules/**', 'dist/**', 'coverage/**', 'build/**']),
+  js.configs.recommended,
+  ...tseslint.configs.recommended,
+  prettier,
+  {
+    files: ['**/*.ts'],
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    rules: {
+      'no-console': 'off',
+      'no-unused-vars': 'off',
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        {
+          argsIgnorePattern: '^_',
+          varsIgnorePattern: '^_',
         },
-        rules: {
-            'no-console': 'off',
-            'no-unused-vars': 'off',
-            '@typescript-eslint/no-unused-vars': [
-                'error',
-                {
-                    argsIgnorePattern: '^_',
-                },
-            ],
-            '@typescript-eslint/explicit-function-return-type': 'off',
+      ],
+      '@typescript-eslint/consistent-type-imports': [
+        'error',
+        {
+          prefer: 'type-imports',
+          fixStyle: 'inline-type-imports',
         },
-        ignores: [
-            'node_modules/**',
-            'dist/**',
-            'coverage/**',
-            'build/**',
-            'vitest.config.ts',
-            'tsup.config.ts'
-        ]
-    }
+      ],
+      '@typescript-eslint/explicit-function-return-type': 'off',
+    },
+  },
 );
