@@ -28,6 +28,8 @@ This repository is a modern **Node.js + TypeScript (ESM)** starter template desi
 │   ├── main.ts          # Application entry logic invoked by root.ts
 │   └── root.ts          # Bootstrapper (dotenv, BigInt JSON, signal handlers, error exit)
 ├── tests/               # Unit & integration tests mirroring src/ structure
+├── .github/workflows/   # GitHub Actions CI workflow (ci.yml)
+├── .gitlab-ci.yml       # GitLab CI/CD pipeline (validate -> test -> build)
 ├── .env.example         # Template of all supported environment variables
 ├── Dockerfile           # Multi-stage Node 26 Alpine production image
 ├── eslint.config.mjs    # ESLint 10 flat config using defineConfig + projectService
